@@ -1,0 +1,39 @@
+# ===== 本机数据与密钥：绝不提交 =====
+# mvp/data/ 含 SQLite 数据库（settings 表保存 API Key）与用户上传的 PDF
+mvp/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.env
+.env.*
+secrets*
+*.key
+*.pem
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ===== macOS =====
+.DS_Store
+
+# ===== 项目内部过程文件（不属于公开发行） =====
+.claude/
+versions/
+tests/
+dialog.md
+CLAUDE.md
+CHANGELOG.md
+08-验收清单.md
+/01-需求确认清单.md
+/02-产品形态说明书.md
+/03-竞品分析报告.md
+/04PRD.md
+/05-交互原型.html
+/06-试用脚本.md
+/07-开发计划.md

@@ -1,0 +1,10 @@
+# 知隙运行依赖（Python 3.9+）
+pypdfium2>=4.30.0
+pdfminer.six>=20231228
+pypdf>=4.0.0
+requests>=2.31.0
+python-docx>=1.1.0
+
+# Python 3.9 只能用 reportlab 4.2.x（4.3+ 要求 Python 3.10+）
+reportlab==4.2.5; python_version < "3.10"
+reportlab>=4.2.5; python_version >= "3.10"

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知隙 · 文献缺口与选题评审</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0B1118; --panel:#101A24; --panel2:#0D1620; --ink:#DDE7F0; --sub:#8A97A6;
+  --line:#22303F; --line2:#2C3E50; --red:#F08A7A; --green:#5FD3C4; --amber:#E4B465;
+  --accent:#5FD3C4; --accent2:#7AA2FF; --white:#EFF6FC;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,"Segoe UI",sans-serif;
+  --mono:"SF Mono",SFMono-Regular,Menlo,Consolas,"Cascadia Mono","Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;
+  background-image:radial-gradient(rgba(122,162,255,.07) 1px, transparent 1px);background-size:26px 26px;min-height:100vh}
+button{font-family:inherit;font-size:13px;color:var(--ink);background:#16232F;border:1px solid var(--line2);
+  border-radius:8px;padding:7px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent);color:var(--white)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,#1E7E72,#15685E);border-color:#2AA192;color:#EAFFFB;font-weight:600}
+button.primary:hover{background:linear-gradient(180deg,#249183,#177468)}
+button.ghost{background:transparent}
+input,select,textarea{font-family:inherit;font-size:13px;background:#0A131B;color:var(--ink);
+  border:1px solid var(--line2);border-radius:8px;padding:8px 10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{width:100%;min-height:86px;resize:vertical}
+h1,h2,h3{margin:0;font-weight:600;color:var(--white)}
+h2{font-size:17px}
+h3{font-size:14px;color:var(--sub);letter-spacing:.06em}
+a{color:var(--accent)}
+.hidden,[hidden]{display:none !important}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--sub)}
+.small{font-size:12px}
+
+header.top{display:flex;align-items:center;gap:22px;padding:14px 26px;border-bottom:1px solid var(--line);
+  background:rgba(11,17,24,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo-svg{display:block;height:30px;width:auto}
+.logo-sep{color:var(--line2)}
+.sub{color:var(--sub);font-size:12px;letter-spacing:.08em}
+.steps{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.steps button{border:none;background:transparent;color:var(--sub);padding:5px 9px;border-radius:6px;font-size:12.5px}
+.steps button.on{color:var(--white);background:#16232F;border:1px solid var(--line2)}
+.steps button:disabled{color:#4A5A68}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);
+  color:var(--sub);white-space:nowrap}
+.badge.green{color:#8FE6DA;border-color:#2C6E66;background:rgba(95,211,196,.08)}
+.badge.amber{color:#F0CD8A;border-color:#6E5A2C;background:rgba(228,180,101,.08)}
+.badge.red{color:#F7B2A6;border-color:#6E3A32;background:rgba(240,138,122,.08)}
+.badge.blue{color:#A9C4FF;border-color:#33477A;background:rgba(122,162,255,.08)}
+main{max-width:1500px;margin:0 auto;padding:22px 26px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}}
+.hint{color:var(--sub);font-size:12.5px;margin-top:8px;min-height:18px}
+.hint.bad{color:var(--red)} .hint.good{color:var(--green)} .hint.warn{color:var(--amber)}
+.warn{color:var(--amber);font-size:12.5px;margin-top:8px}
+.warn:empty{display:none}
+.privacy{margin-top:16px;padding:10px 12px;border:1px solid #6E3A32;background:rgba(240,138,122,.07);
+  color:#F7B2A6;border-radius:8px;font-size:12.5px;line-height:1.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{font-size:12px;padding:4px 10px;color:var(--sub)}
+.drop{margin-top:12px;border:1px dashed var(--line2);border-radius:10px;padding:26px 16px;text-align:center;
+  color:var(--sub);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--ink);background:rgba(95,211,196,.04)}
+.drop b{color:var(--white)}
+.limits{color:var(--sub);font-size:12px;margin-top:8px}
+.list{margin-top:12px;max-height:340px;overflow:auto;border-top:1px solid var(--line)}
+.list-item{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12.5px;flex-wrap:wrap}
+.list-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-item .meta{color:var(--sub);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.list-item .err{color:var(--red)}
+.paper-err{flex-basis:100%;color:var(--red);font-size:12px;line-height:1.5;word-break:break-word}
+.file-table-wrap{max-height:340px;overflow:auto;margin-top:6px}
+td.wrap{white-space:normal;word-break:break-word}
+.history-list{max-height:60vh;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.history-item{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.history-item:hover{background:rgba(95,211,196,.04)}
+.history-item .h-main{flex:1;min-width:0}
+.history-item .h-theme{color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item .h-meta{color:var(--sub);font-size:11.5px;margin-top:2px}
+.icon-btn{border:none;background:transparent;color:var(--sub);padding:2px 6px;font-size:12px}
+.icon-btn:hover{color:var(--red)}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:14px}
+.actions .left{margin-right:auto;color:var(--sub);font-size:12.5px}
+.bar{height:8px;background:#0A131B;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0 10px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,#1E7E72,#5FD3C4);transition:width .4s}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:500;font-size:11.5px;letter-spacing:.04em}
+td.mono{font-family:var(--mono);font-size:11.5px;color:var(--sub)}
+.paused{margin-top:12px;padding:12px 14px;border:1px solid #6E5A2C;background:rgba(228,180,101,.07);border-radius:10px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.stats b{color:var(--white);font-size:16px;margin-right:3px}
+.cols{display:grid;grid-template-columns:250px minmax(300px,1fr) minmax(380px,1.25fr);gap:14px;align-items:start}
+@media(max-width:1180px){.cols{grid-template-columns:1fr}}
+.col{max-height:calc(100vh - 220px);overflow:auto}
+.gap-card{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:10px;cursor:pointer;background:var(--panel2)}
+.gap-card:hover{border-color:var(--line2)}
+.gap-card.sel{border-color:var(--accent);box-shadow:0 0 0 1px rgba(95,211,196,.25)}
+.gap-card.adopted{border-left:3px solid var(--green)}
+.gap-card.rejected{opacity:.62;border-left:3px solid var(--red)}
+.gap-card input{margin-top:4px}
+.gap-desc{color:var(--ink);font-size:13px;line-height:1.5;margin:4px 0}
+.gap-meta{color:var(--sub);font-size:11.5px}
+.detail-empty{color:var(--sub);font-size:13px;padding:30px 0;text-align:center}
+.ev{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:10px;background:var(--panel2)}
+.ev-head{font-size:12.5px;color:var(--sub)}
+.ev-head b{color:var(--ink);font-weight:600}
+.quote{margin-top:6px;padding-left:10px;border-left:2px solid var(--accent);color:var(--white);font-size:13px}
+.ctx{color:var(--sub);font-size:11.5px;margin-top:6px;line-height:1.55}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:4px;background:rgba(228,180,101,.12);color:#F0CD8A;border:1px solid #6E5A2C}
+.topic{border:1px solid var(--line2);border-radius:10px;padding:12px;margin-top:10px;background:#0C1823}
+.topic h4{margin:0 0 6px;font-size:14px;color:var(--white);font-weight:600}
+.topic .lbl{color:var(--sub);font-size:11.5px;margin-top:6px}
+.topic details{margin-top:6px}
+.topic summary{cursor:pointer;color:var(--sub);font-size:11.5px}
+.detail-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.detail-desc{font-size:14px;color:var(--white)}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pv h1{font-size:26px;margin:6px 0 4px;letter-spacing:.04em}
+.pv .meta{color:var(--sub);font-size:12.5px}
+.pv .banner{margin:12px 0;padding:9px 12px;border:1px solid #6E5A2C;background:rgba(228,180,101,.08);
+  color:#F0CD8A;border-radius:8px;font-size:12.5px}
+.pv section{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.pv h2{font-size:18px;margin-bottom:10px;color:var(--white)}
+.pv .field{margin-top:8px;font-size:13.5px}
+.pv .field b{color:var(--accent);font-weight:600;margin-right:6px}
+.pv .basis{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:13px}
+.pv .basis li{margin:4px 0}
+.pv .appendix h2{font-size:15px;color:var(--sub)}
+.modal{position:fixed;inset:0;background:rgba(3,7,11,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal .box{width:min(560px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:20px 22px}
+.modal h2{font-size:16px;margin-bottom:12px}
+.modal .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.modal label{display:block;color:var(--sub);font-size:12px;margin:8px 0 4px}
+.modal input{width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#16232F;border:1px solid var(--line2);
+  color:var(--ink);border-radius:10px;padding:10px 18px;font-size:13px;z-index:80;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.toast.bad{border-color:#6E3A32;color:#F7B2A6}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:12.5px;margin-top:10px}
+.kv .k{color:var(--sub)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="logo-svg" role="img" aria-label="知隙" viewBox="0 0 152 64" xmlns="http://www.w3.org/2000/svg">
+      <title>知隙</title>
+      <g fill="#5FD3C4">
+        <rect x="4" y="16" width="13" height="13" rx="2.5"/>
+        <rect x="21" y="16" width="13" height="13" rx="2.5"/>
+        <rect x="4" y="33" width="13" height="13" rx="2.5"/>
+      </g>
+      <rect x="21" y="33" width="13" height="13" rx="2.5" fill="none" stroke="#5FD3C4" stroke-width="1.6" stroke-dasharray="3 2.4" opacity=".7"/>
+      <g transform="translate(46,51) scale(0.052,-0.052)"><path fill="#EFF6FC" d="M536 763V-61H652V12H798V-46H919V763ZM652 125V651H798V125ZM130 849C110 735 72 619 18 547C45 532 93 498 115 478C140 515 163 561 183 612H223V478V453H37V340H215C198 223 152 98 22 4C47 -14 92 -62 108 -87C205 -16 263 78 298 176C347 115 405 39 437 -13L518 89C491 122 380 248 329 299L336 340H509V453H344V477V612H485V723H220C230 757 238 791 245 826Z"/></g>
+      <g transform="translate(94,51) scale(0.052,-0.052)"><path fill="#5FD3C4" d="M526 374H802V316H526ZM526 508H802V451H526ZM451 201C424 135 376 68 321 25C346 10 390 -20 410 -38C466 13 523 94 555 175ZM759 166C807 106 858 23 877 -30L978 16C956 72 902 150 852 207ZM608 849V590H473C511 638 553 708 580 771L476 801C452 740 411 675 370 631C390 622 421 605 444 590H418V234H608V24C608 14 605 11 594 11C582 11 545 11 510 12C524 -17 537 -59 540 -90C600 -90 644 -90 677 -74C712 -57 719 -28 719 22V234H916V590H875L959 629C936 681 881 754 832 806L741 765C788 712 838 640 859 590H718V849ZM71 806V-90H176V700H263C247 635 226 553 207 491C264 421 276 356 276 308C276 279 271 257 259 248C252 242 242 240 232 240C220 239 206 240 189 241C205 212 214 167 214 138C238 137 262 137 280 140C302 144 321 150 337 162C369 186 382 230 382 295C382 354 369 425 309 504C337 581 370 682 396 766L317 811L300 806Z"/></g>
+    </svg>
+    <span class="logo-sep">｜</span><span class="sub">文献缺口 → 选题评审工作台</span>
+  </div>
+  <nav class="steps" id="steps">
+    <button data-step="1">① 建单</button>
+    <button data-step="2">② 分析</button>
+    <button data-step="3">③ 评审</button>
+    <button data-step="4">④ 预览导出</button>
+  </nav>
+  <div class="top-right">
+    <span id="mode-badge" class="badge">离线 Mock</span>
+    <span id="order-badge" class="badge blue" hidden></span>
+    <button id="btn-history" class="ghost">历史记录</button>
+    <button id="btn-new" class="ghost">新建分析</button>
+    <button id="btn-settings" class="ghost">设置</button>
+  </div>
+</header>
+
+<main>
+  <!-- ① 建单 -->
+  <section id="screen-setup" class="screen">
+    <div class="grid2">
+      <div class="panel">
+        <h2>研究主题</h2>
+        <p class="muted small">分析前必填：系统据此判断“哪些问题值得研究”。</p>
+        <textarea id="theme" maxlength="600" placeholder="例如：人工智能对就业结构的影响（中国，2015—2025）"></textarea>
+        <div class="chips">
+          <button data-theme="人工智能对就业结构的影响">人工智能对就业结构的影响</button>
+          <button data-theme="生成式 AI 对知识工作者生产率的影响">生成式 AI 对知识工作者生产率的影响</button>
+          <button data-theme="平台经济中的算法管理与劳动者福利">平台经济中的算法管理与劳动者福利</button>
+        </div>
+        <div id="theme-hint" class="hint"></div>
+        <div class="privacy">隐私提示：文献文本与扫描页图片将发送至第三方 API（默认 DeepSeek）处理；请勿上传涉密或未发表敏感数据。本工具无账户、无云端存储，数据保存在本机。</div>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <h2>文献导入</h2>
+          <div class="row">
+            <button id="btn-pick">选择 PDF</button>
+            <button id="btn-clear" class="ghost">清空全部</button>
+          </div>
+        </div>
+        <div id="drop" class="drop">拖拽 PDF 到这里，或点击 <b>「选择 PDF」</b>
+          <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+        <div class="limits">单篇 ≤50MB 且 ≤300 页；单次 ≤200 篇（超出请分单）；重复文件自动跳过；至少 1 篇可分析，建议 ≥10 篇。仅解析可复制文本的 PDF；无文本页会尝试 DeepSeek OCR（可在设置关闭），OCR 结果需人工核对。</div>
+        <div id="paper-list" class="list"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="left" id="setup-msg"></span>
+      <button id="btn-start" class="primary">开始分析</button>
+    </div>
+  </section>
+
+  <!-- ② 分析 -->
+  <section id="screen-analysis" class="screen" hidden>
+    <div class="panel">
+      <div class="row between">
+        <h2>分析进度 <span id="ana-theme" class="muted small"></span></h2>
+        <span id="ana-state" class="badge">未开始</span>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="row between">
+        <span id="ana-msg" class="hint"></span>
+        <span id="ana-eta" class="muted small"></span>
+      </div>
+      <div id="ana-warn" class="warn"></div>
+      <div id="paused" class="paused" hidden>
+        <div class="row between">
+          <span id="paused-msg"></span>
+          <span class="row">
+            <button id="btn-retry" class="ghost">重试该批</button>
+            <button id="btn-skip" class="ghost">跳过该批</button>
+          </span>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>阶段</th><th>批次</th><th>状态</th><th>耗时</th><th>错误码 / 说明</th></tr></thead>
+        <tbody id="batch-body"><tr><td colspan="5" class="muted">暂无批次</td></tr></tbody>
+      </table>
+      <div class="row between" style="margin-top:18px">
+        <h3 style="margin:0">文件明细</h3>
+        <label class="small muted"><input type="checkbox" id="chk-file-fail"> 仅看失败</label>
+      </div>
+      <div class="file-table-wrap">
+        <table>
+          <thead><tr><th>文件</th><th>解析</th><th>摘要卡</th><th>批次</th><th>错误码 / 完整原因</th></tr></thead>
+          <tbody id="file-body"><tr><td colspan="5" class="muted">暂无文件</td></tr></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button id="btn-resume" class="ghost" hidden>继续分析</button>
+        <button id="btn-quick" class="ghost" hidden>快捷预览（未经评审）</button>
+        <button id="btn-gaps" class="primary" hidden>进入评审工作台</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 评审 -->
+  <section id="screen-review" class="screen" hidden>
+    <div class="panel">
+      <div class="row between">
+        <div class="stats" id="stats"></div>
+        <div class="row">
+          <select id="filter-type">
+            <option value="">全部类型</option>
+            <option>证据型</option><option>知识型</option><option>实践知识型</option>
+            <option>方法学型</option><option>实证型</option><option>理论型</option><option>人群型</option>
+          </select>
+          <select id="sort">
+            <option value="conf">置信度优先</option>
+            <option value="support">支撑篇数优先</option>
+            <option value="type">按类型</option>
+          </select>
+          <label class="small muted"><input type="checkbox" id="chk-top" checked> 仅看 Top10</label>
+          <label class="small muted"><input type="checkbox" id="chk-all"> 全选当前视图</label>
+          <button id="btn-quick2" class="ghost">快捷预览（未经评审）</button>
+          <button id="btn-confirm" class="primary">确认选题，生成预览</button>
+        </div>
+      </div>
+      <div id="review-warn" class="warn"></div>
+    </div>
+    <div class="cols">
+      <div class="panel col"><h3>文献池</h3><div id="pool"></div></div>
+      <div class="panel col"><h3>缺口队列 <span id="queue-count" class="muted small"></span></h3><div id="queue"></div></div>
+      <div class="panel col" id="detail"><div class="detail-empty">点击左侧缺口查看证据与选题</div></div>
+    </div>
+  </section>
+
+  <!-- ④ 预览导出 -->
+  <section id="screen-preview" class="screen" hidden>
+    <div class="panel">
+      <div class="row between">
+        <div>
+          <h2 id="pv-title">选题建议书 · 预览</h2>
+          <div id="pv-warn" class="warn"></div>
+        </div>
+        <div class="row">
+          <label class="small muted"><input type="checkbox" id="chk-appendix"> 附未采用与驳回记录</label>
+          <button id="btn-back" class="ghost">返回评审修改</button>
+          <button id="btn-md" class="ghost">导出 Markdown</button>
+          <button id="btn-docx" class="ghost">导出 Word</button>
+          <button id="btn-pdf" class="primary">导出 PDF</button>
+          <button id="btn-complete" class="primary" title="保存到历史记录并返回建单首页">完成任务</button>
+        </div>
+      </div>
+      <div id="preview-body" class="pv"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 驳回理由 -->
+<div id="modal-reject" class="modal" hidden>
+  <div class="box">
+    <h2>驳回该缺口</h2>
+    <p class="muted small">驳回理由会写入记录，导出时可附在附录中。</p>
+    <label for="reject-reason">驳回理由（必填，至少 2 个字）</label>
+    <textarea id="reject-reason" maxlength="300" placeholder="例如：证据片段与结论语义不符，页码对应内容讨论的是另一问题。"></textarea>
+    <div class="foot">
+      <button id="btn-reject-cancel" class="ghost">取消</button>
+      <button id="btn-reject-ok" class="primary">确认驳回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 0 采纳提示 -->
+<div id="modal-choice" class="modal" hidden>
+  <div class="box">
+    <h2>尚未采纳任何缺口</h2>
+    <p class="muted small" id="choice-text">可以返回评审工作台勾选采纳，或直接生成「全部候选（未经评审）」版本。</p>
+    <div class="foot">
+      <button id="btn-choice-back" class="ghost">返回评审</button>
+      <button id="btn-choice-quick" class="primary">导出全部候选（未经评审）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 历史记录 -->
+<div id="modal-history" class="modal" hidden>
+  <div class="box" style="width:min(760px,100%)">
+    <div class="row between">
+      <h2>历史记录</h2>
+      <button id="btn-history-refresh" class="ghost">刷新</button>
+    </div>
+    <div class="muted small">点击任意记录打开；草稿回到建单页，分析中/暂停回到分析页，已完成进入评审。</div>
+    <div id="history-list" class="history-list"><div class="muted small" style="padding:14px 2px">加载中…</div></div>
+    <div class="foot"><button id="btn-history-close" class="ghost">关闭</button></div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div id="modal-settings" class="modal" hidden>
+  <div class="box">
+    <h2>模型设置（OpenAI 兼容接口）</h2>
+    <label for="set-base">Base URL</label>
+    <input id="set-base" placeholder="https://api.deepseek.com">
+    <label for="set-key">API Key（保存后仅显示末 4 位）</label>
+    <input id="set-key" type="password" placeholder="留空表示不修改">
+    <label for="set-model">模型名</label>
+    <input id="set-model" placeholder="deepseek-chat">
+    <label class="row small muted" style="margin-top:12px"><input type="checkbox" id="set-ocr"> 扫描件 OCR（DeepSeek）</label>
+    <div class="hint small">仅对无文本页调用 /v1/tools/ocr；$0.225/1000 页，识别结果标记「需人工核对」。关闭后扫描件将直接判失败。</div>
+    <div id="set-result" class="hint"></div>
+    <div class="foot">
+      <button id="btn-set-test" class="ghost">连接自检</button>
+      <button id="btn-set-cancel" class="ghost">关闭</button>
+      <button id="btn-set-save" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
